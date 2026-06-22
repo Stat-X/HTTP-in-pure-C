@@ -1,0 +1,36 @@
+CC=gcc
+CFLAGS = -std=c99 -Wall
+INCLUDES = -I. -IBST -IHashTable
+OBJDIR = object-files
+
+OBJECTS = $(OBJDIR)/net.o \
+		  $(OBJDIR)/hash_table.o \
+		  $(OBJDIR)/bst.o \
+		  $(OBJDIR)/http.o
+	
+		  
+.PHONY: all
+all: $(OBJDIR)/extclib.o
+
+$(OBJDIR):
+	mkdir $(OBJDIR)
+
+$(OBJDIR)/net.o: net.c net.h | $(OBJDIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@ 
+
+$(OBJDIR)/http.o: http.c http.h net.h | $(OBJDIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(OBJDIR)/hash_table.o: HashTable/functions_hash_table.c \
+                         HashTable/functions_hash_table.h \
+                         HashTable/structs_hash_table.h | $(OBJDIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(OBJDIR)/bst.o: BST/functions_bst.c \
+                 BST/functions_bst.h \
+                 BST/structs_bst.h | $(OBJDIR)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+
+$(OBJDIR)/extclib.o: $(OBJECTS) | $(OBJDIR)
+	$(CC) $(CFLAGS) -r $^ -o $@
